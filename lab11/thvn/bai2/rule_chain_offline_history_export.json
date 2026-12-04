@@ -1,0 +1,154 @@
+{
+  "ruleChain": {
+    "name": "Offline_History_Upload_Lab11",
+    "type": "CORE",
+    "firstRuleNodeId": null,
+    "root": false,
+    "debugMode": true,
+    "configuration": null,
+    "additionalInfo": {
+      "description": "Lab11 btvn bai2: nhan RPC uploadHistory tu thiet bi, luu timeseries co co history=true, tra ack sau khi luu thanh cong."
+    }
+  },
+  "metadata": {
+    "firstNodeIndex": 0,
+    "nodes": [
+      {
+        "type": "org.thingsboard.rule.engine.filter.TbJsFilterNode",
+        "name": "Is uploadHistory?",
+        "debugMode": true,
+        "configurationVersion": 0,
+        "configuration": {
+          "scriptLang": "JS",
+          "jsScript": "return msg.method === 'uploadHistory' && msg.params && Array.isArray(msg.params.records) && msg.params.records.length > 0;"
+        },
+        "additionalInfo": {
+          "layoutX": 120,
+          "layoutY": 200
+        }
+      },
+      {
+        "type": "org.thingsboard.rule.engine.transform.TbTransformMsgNode",
+        "name": "Unpack history records",
+        "debugMode": true,
+        "configurationVersion": 0,
+        "configuration": {
+          "scriptLang": "JS",
+          "jsScript": "var now = new Date().getTime();\nvar recs = msg.params.records;\nvar out = [];\nvar last = 0;\nfor (var i = 0; i < recs.length; i++) {\n  var r = recs[i];\n  var ts = (r.ts && r.ts > 0) ? r.ts : now - (r.age_ms || 0);\n  var v = {history: true, seq: r.seq};\n  if (r.temperature !== undefined) v.temperature = r.temperature;\n  if (r.humidity !== undefined) v.humidity = r.humidity;\n  if (r.light !== undefined) v.light = r.light;\n  out.push({ts: ts, values: v});\n  if (r.seq > last) last = r.seq;\n}\nmetadata.ackSeq = String(last);\nmetadata.ackCount = String(out.length);\nreturn {msg: out, metadata: metadata, msgType: 'POST_TELEMETRY_REQUEST'};"
+        },
+        "additionalInfo": {
+          "layoutX": 420,
+          "layoutY": 120
+        }
+      },
+      {
+        "type": "org.thingsboard.rule.engine.telemetry.TbMsgTimeseriesNode",
+        "name": "Save history timeseries",
+        "debugMode": true,
+        "configurationVersion": 0,
+        "configuration": {
+          "defaultTTL": 0
+        },
+        "additionalInfo": {
+          "layoutX": 760,
+          "layoutY": 120
+        }
+      },
+      {
+        "type": "org.thingsboard.rule.engine.transform.TbTransformMsgNode",
+        "name": "Build ack",
+        "debugMode": true,
+        "configurationVersion": 0,
+        "configuration": {
+          "scriptLang": "JS",
+          "jsScript": "return {msg: {ack: parseInt(metadata.ackSeq), count: parseInt(metadata.ackCount)}, metadata: metadata, msgType: msgType};"
+        },
+        "additionalInfo": {
+          "layoutX": 1060,
+          "layoutY": 120
+        }
+      },
+      {
+        "type": "org.thingsboard.rule.engine.rpc.TbSendRPCReplyNode",
+        "name": "RPC Call Reply (ack)",
+        "debugMode": true,
+        "configurationVersion": 0,
+        "configuration": {
+          "serviceIdMetaDataAttribute": "serviceId",
+          "sessionIdMetaDataAttribute": "sessionId",
+          "requestIdMetaDataAttribute": "requestId"
+        },
+        "additionalInfo": {
+          "layoutX": 1360,
+          "layoutY": 120
+        }
+      },
+      {
+        "type": "org.thingsboard.rule.engine.action.TbLogNode",
+        "name": "Log not history request",
+        "debugMode": true,
+        "configurationVersion": 0,
+        "configuration": {
+          "scriptLang": "JS",
+          "jsScript": "return 'RPC khong phai uploadHistory: ' + JSON.stringify(msg);"
+        },
+        "additionalInfo": {
+          "layoutX": 420,
+          "layoutY": 320
+        }
+      },
+      {
+        "type": "org.thingsboard.rule.engine.action.TbLogNode",
+        "name": "Log save failed (no ack)",
+        "debugMode": true,
+        "configurationVersion": 0,
+        "configuration": {
+          "scriptLang": "JS",
+          "jsScript": "return 'LUU LICH SU THAT BAI, khong ack: ' + JSON.stringify(metadata);"
+        },
+        "additionalInfo": {
+          "layoutX": 760,
+          "layoutY": 320
+        }
+      }
+    ],
+    "connections": [
+      {
+        "fromIndex": 0,
+        "toIndex": 1,
+        "type": "True"
+      },
+      {
+        "fromIndex": 0,
+        "toIndex": 5,
+        "type": "False"
+      },
+      {
+        "fromIndex": 1,
+        "toIndex": 2,
+        "type": "Success"
+      },
+      {
+        "fromIndex": 1,
+        "toIndex": 6,
+        "type": "Failure"
+      },
+      {
+        "fromIndex": 2,
+        "toIndex": 3,
+        "type": "Success"
+      },
+      {
+        "fromIndex": 2,
+        "toIndex": 6,
+        "type": "Failure"
+      },
+      {
+        "fromIndex": 3,
+        "toIndex": 4,
+        "type": "Success"
+      }
+    ],
+    "ruleChainConnections": null
+  }
+}
