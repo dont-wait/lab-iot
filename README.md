@@ -117,6 +117,20 @@
 |---|---|---|
 | [Bài 3](lab9/btvn/bai3) | Xây dựng logic tự động phục hồi và xóa cảnh báo (Clear Alarm): Tự động Clear Alarm khi nhiệt độ an toàn < 28°C và gửi email xác nhận trạng thái ổn định với cơ chế Hysteresis chống chập chờn. | ThingsBoard, Python |
 
+### Lab 10
+
+#### Bài thực hành trên lớp (`lab10/thtl`)
+
+| Bài | Nội dung | Nền tảng |
+|---|---|---|
+| [Bài 1](lab10/thtl/bai1) | Gửi nhiệt độ, độ ẩm, ánh sáng dạng JSON lên ThingsBoard bằng MQTT mỗi 5 giây; hiển thị Gauge, Value và History chart trên Dashboard. | ESP32, MQTT, ThingsBoard |
+
+#### Bài thực hành về nhà (`lab10/thvn`)
+
+| Bài | Nội dung | Nền tảng |
+|---|---|---|
+| [Bài 3](lab10/thvn/bai3) | Mini Project Smart Greenhouse: hai cảm biến, hai thiết bị, Manual/Auto, lịch NTP, cảnh báo đa cấp, tự khôi phục kết nối và đồng bộ trạng thái. | ESP32, MQTT, ThingsBoard |
+
 ## Cấu trúc thư mục
 
 ```text
@@ -135,9 +149,12 @@
 │   └── btvn/       # Gửi và nhận dữ liệu cảm biến qua HTTP
 ├── lab6/
 │   └── btvn/       # Trao đổi JSON qua MQTT
-└── lab9/
-    ├── bttl/       # Kiểm thử toàn diện Rule Chain và Debug mode
-    └── btvn/       # Tự động phục hồi, Clear Alarm và gửi email xác nhận
+├── lab9/
+│   ├── bttl/       # Kiểm thử toàn diện Rule Chain và Debug mode
+│   └── btvn/       # Tự động phục hồi, Clear Alarm và gửi email xác nhận
+└── lab10/
+    ├── thtl/       # Giám sát đa cảm biến lên ThingsBoard bằng MQTT
+    └── thvn/       # Mini Project Smart Greenhouse
 ```
 
 Mỗi thư mục bài thường gồm:
