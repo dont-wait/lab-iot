@@ -1,0 +1,14 @@
+target-version = "py39"
+line-length = 100
+extend-exclude = ["ESP32_Bai5_E2E"]
+
+[lint]
+select = ["E", "W", "F", "I", "B", "UP", "SIM"]
+ignore = []
+
+[lint.per-file-ignores]
+"do_latency_rpc.py" = ["E501"]
+
+[format]
+quote-style = "double"
+indent-style = "space"
