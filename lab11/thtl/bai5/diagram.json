@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "author": "Lab 11 - thtl bai5",
+  "editor": "wokwi",
+  "parts": [
+    { "type": "wokwi-esp32-devkit-v1", "id": "esp", "top": 0, "left": 0, "attrs": {} },
+    { "type": "wokwi-dht22", "id": "dht", "top": -35, "left": 220, "attrs": { "temperature": "28", "humidity": "60" } },
+    { "type": "wokwi-photoresistor-sensor", "id": "ldr", "top": 105, "left": 220, "attrs": {} },
+    { "type": "wokwi-led", "id": "ledFan", "top": 230, "left": 200, "attrs": { "color": "blue", "label": "Quat" } },
+    { "type": "wokwi-resistor", "id": "r1", "top": 270, "left": 140, "attrs": { "value": "220" } },
+    { "type": "wokwi-led", "id": "ledLamp", "top": 230, "left": 280, "attrs": { "color": "red", "label": "Den" } },
+    { "type": "wokwi-resistor", "id": "r2", "top": 270, "left": 220, "attrs": { "value": "220" } }
+  ],
+  "connections": [
+    [ "esp:3V3", "dht:VCC", "red", [] ], [ "esp:GND.1", "dht:GND", "black", [] ], [ "esp:15", "dht:SDA", "green", [] ],
+    [ "esp:3V3", "ldr:VCC", "red", [] ], [ "esp:GND.1", "ldr:GND", "black", [] ], [ "esp:34", "ldr:AO", "green", [] ],
+    [ "esp:18", "r1:1", "blue", [] ], [ "r1:2", "ledFan:A", "blue", [] ], [ "esp:GND.1", "ledFan:C", "black", [] ],
+    [ "esp:19", "r2:1", "red", [] ], [ "r2:2", "ledLamp:A", "red", [] ], [ "esp:GND.1", "ledLamp:C", "black", [] ]
+  ],
+  "dependencies": {}
+}
