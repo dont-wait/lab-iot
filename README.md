@@ -124,11 +124,17 @@
 | Bài | Nội dung | Nền tảng |
 |---|---|---|
 | [Bài 1](lab10/thtl/bai1) | Gửi nhiệt độ, độ ẩm, ánh sáng dạng JSON lên ThingsBoard bằng MQTT mỗi 5 giây; hiển thị Gauge, Value và History chart trên Dashboard. | ESP32, MQTT, ThingsBoard |
+| [Bài 2](lab10/thtl/bai2) | Đọc DHT22 và quang trở, tự động bật/tắt quạt và đèn theo ngưỡng có vùng trễ, publish trạng thái thực tế lên ThingsBoard bằng `millis()`. | ESP32, MQTT, ThingsBoard |
+| [Bài 3](lab10/thtl/bai3) | Chuyển đổi Manual/Auto qua RPC/JSON: Manual chạy lệnh tay, Auto theo cảm biến và từ chối lệnh tay, phản hồi trạng thái lên Dashboard. | ESP32, MQTT, ThingsBoard |
+| [Bài 4](lab10/thtl/bai4) | Rule Chain cảnh báo Warning (30–35°C) và Critical (> 35°C), gửi Email/Telegram một lần khi đổi mức, Clear Alarm khi nhiệt độ < 28°C. | ThingsBoard, Python |
+| [Bài 5](lab10/thtl/bai5) | Kiểm thử end-to-end: mô phỏng mất Wi-Fi/Broker, tự khôi phục và đồng bộ trạng thái, bộ đệm offline, đo RTT lệnh RPC bằng Python. | ESP32, MQTT, Python |
 
 #### Bài thực hành về nhà (`lab10/thvn`)
 
 | Bài | Nội dung | Nền tảng |
 |---|---|---|
+| [Bài 1](lab10/thvn/bai1) | Smart Home đa thiết bị: DHT22 và quang trở, ba thiết bị (đèn, quạt, máy hút ẩm) điều khiển độc lập qua MQTT/JSON, Manual/Auto và đồng bộ trạng thái. | ESP32, MQTT, ThingsBoard |
+| [Bài 2](lab10/thvn/bai2) | Lập lịch NTP (UTC+7) và cấu hình ngưỡng/lịch từ xa bằng JSON, kiểm tra hợp lệ, ưu tiên Manual > Cảm biến > Lịch, lưu NVS. | ESP32, MQTT, ThingsBoard |
 | [Bài 3](lab10/thvn/bai3) | Mini Project Smart Greenhouse: hai cảm biến, hai thiết bị, Manual/Auto, lịch NTP, cảnh báo đa cấp, tự khôi phục kết nối và đồng bộ trạng thái. | ESP32, MQTT, ThingsBoard |
 
 ## Cấu trúc thư mục

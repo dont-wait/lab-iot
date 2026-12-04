@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "author": "Lab 10 - thvn bai1 (Smart Home)",
+  "editor": "wokwi",
+  "parts": [
+    { "type": "wokwi-esp32-devkit-v1", "id": "esp", "top": 0, "left": 0, "attrs": {} },
+    { "type": "wokwi-dht22", "id": "dht", "top": -35, "left": 220, "attrs": { "temperature": "28", "humidity": "60" } },
+    { "type": "wokwi-photoresistor-sensor", "id": "ldr", "top": 105, "left": 220, "attrs": {} },
+    { "type": "wokwi-led", "id": "ledLamp", "top": 230, "left": 200, "attrs": { "color": "yellow", "label": "Den" } },
+    { "type": "wokwi-resistor", "id": "r1", "top": 270, "left": 140, "attrs": { "value": "220" } },
+    { "type": "wokwi-led", "id": "ledFan", "top": 230, "left": 280, "attrs": { "color": "blue", "label": "Quat" } },
+    { "type": "wokwi-resistor", "id": "r2", "top": 270, "left": 220, "attrs": { "value": "220" } },
+    { "type": "wokwi-led", "id": "ledDehum", "top": 230, "left": 360, "attrs": { "color": "green", "label": "Hut am" } },
+    { "type": "wokwi-resistor", "id": "r3", "top": 270, "left": 300, "attrs": { "value": "220" } }
+  ],
+  "connections": [
+    [ "esp:3V3", "dht:VCC", "red", [] ], [ "esp:GND.1", "dht:GND", "black", [] ], [ "esp:15", "dht:SDA", "green", [] ],
+    [ "esp:3V3", "ldr:VCC", "red", [] ], [ "esp:GND.1", "ldr:GND", "black", [] ], [ "esp:34", "ldr:AO", "green", [] ],
+    [ "esp:25", "r1:1", "orange", [] ], [ "r1:2", "ledLamp:A", "orange", [] ], [ "esp:GND.1", "ledLamp:C", "black", [] ],
+    [ "esp:26", "r2:1", "blue", [] ], [ "r2:2", "ledFan:A", "blue", [] ], [ "esp:GND.1", "ledFan:C", "black", [] ],
+    [ "esp:27", "r3:1", "green", [] ], [ "r3:2", "ledDehum:A", "green", [] ], [ "esp:GND.1", "ledDehum:C", "black", [] ]
+  ],
+  "dependencies": {}
+}

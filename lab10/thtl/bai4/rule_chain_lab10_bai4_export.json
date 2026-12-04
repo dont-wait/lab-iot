@@ -1,0 +1,572 @@
+{
+  "ruleChain": {
+    "name": "Smart_Environment_Alert_Lab10",
+    "type": "CORE",
+    "firstRuleNodeId": null,
+    "root": false,
+    "debugMode": true,
+    "configuration": null,
+    "additionalInfo": {
+      "description": "Lab10 bai4: WARNING 30..35, CRITICAL >35 (email/Telegram chi khi doi muc), Clear Alarm khi <28."
+    }
+  },
+  "metadata": {
+    "firstNodeIndex": 0,
+    "nodes": [
+      {
+        "type": "org.thingsboard.rule.engine.filter.TbMsgTypeSwitchNode",
+        "name": "Message Type Switch",
+        "debugMode": true,
+        "configurationVersion": 0,
+        "configuration": {},
+        "additionalInfo": {
+          "layoutX": 100,
+          "layoutY": 300
+        }
+      },
+      {
+        "type": "org.thingsboard.rule.engine.telemetry.TbMsgTimeseriesNode",
+        "name": "Save Timeseries",
+        "debugMode": true,
+        "configurationVersion": 0,
+        "configuration": {
+          "defaultTTL": 0
+        },
+        "additionalInfo": {
+          "layoutX": 400,
+          "layoutY": 60
+        }
+      },
+      {
+        "type": "org.thingsboard.rule.engine.filter.TbJsFilterNode",
+        "name": "Valid temperature?",
+        "debugMode": true,
+        "configurationVersion": 0,
+        "configuration": {
+          "scriptLang": "JS",
+          "jsScript": "return typeof msg.temperature === 'number' && isFinite(msg.temperature);"
+        },
+        "additionalInfo": {
+          "layoutX": 400,
+          "layoutY": 300
+        }
+      },
+      {
+        "type": "org.thingsboard.rule.engine.metadata.TbGetAttributesNode",
+        "name": "Get last alertLevel",
+        "debugMode": true,
+        "configurationVersion": 0,
+        "configuration": {
+          "tellFailureIfAbsent": false,
+          "clientAttributeNames": [],
+          "sharedAttributeNames": [],
+          "serverAttributeNames": [
+            "alertLevel"
+          ],
+          "latestTsKeyNames": [],
+          "getLatestValueWithTs": false
+        },
+        "additionalInfo": {
+          "layoutX": 700,
+          "layoutY": 300
+        }
+      },
+      {
+        "type": "org.thingsboard.rule.engine.filter.TbJsSwitchNode",
+        "name": "Classify level (anti-duplicate)",
+        "debugMode": true,
+        "configurationVersion": 0,
+        "configuration": {
+          "scriptLang": "JS",
+          "jsScript": "var t = msg.temperature;\nvar old = metadata.ss_alertLevel || 'NORMAL';\nvar level = null;\nif (t > 35) level = 'CRITICAL';\nelse if (t >= 30) level = 'WARNING';\nelse if (t < 28) level = 'NORMAL';\nif (level === null || level === old) return ['No Change'];\nif (level === 'CRITICAL') return ['Critical New'];\nif (level === 'WARNING') return ['Warning New'];\nreturn ['Clear'];"
+        },
+        "additionalInfo": {
+          "layoutX": 1000,
+          "layoutY": 300
+        }
+      },
+      {
+        "type": "org.thingsboard.rule.engine.transform.TbTransformMsgNode",
+        "name": "Keep temperature for notification",
+        "debugMode": true,
+        "configurationVersion": 0,
+        "configuration": {
+          "scriptLang": "JS",
+          "jsScript": "metadata.alertTemperature = String(msg.temperature);\nmetadata.alertDevice = metadata.deviceName || 'Unknown device';\nreturn {msg: msg, metadata: metadata, msgType: msgType};"
+        },
+        "additionalInfo": {
+          "layoutX": 1300,
+          "layoutY": 60
+        }
+      },
+      {
+        "type": "org.thingsboard.rule.engine.action.TbCreateAlarmNode",
+        "name": "Create CRITICAL Alarm",
+        "debugMode": true,
+        "configurationVersion": 0,
+        "configuration": {
+          "scriptLang": "JS",
+          "alarmType": "Lab10TemperatureAlert",
+          "severity": "CRITICAL",
+          "alarmDetailsBuildJs": "return {temperature: msg.temperature, level: 'CRITICAL', condition: 'temperature > 35'};",
+          "propagate": false,
+          "useMessageAlarmData": false,
+          "overwriteAlarmDetails": false,
+          "dynamicSeverity": false,
+          "relationTypes": []
+        },
+        "additionalInfo": {
+          "layoutX": 1600,
+          "layoutY": 60
+        }
+      },
+      {
+        "type": "org.thingsboard.rule.engine.transform.TbTransformMsgNode",
+        "name": "Set level CRITICAL",
+        "debugMode": true,
+        "configurationVersion": 0,
+        "configuration": {
+          "scriptLang": "JS",
+          "jsScript": "return {msg: {alertLevel: 'CRITICAL'}, metadata: metadata, msgType: 'POST_ATTRIBUTES_REQUEST'};"
+        },
+        "additionalInfo": {
+          "layoutX": 1900,
+          "layoutY": 60
+        }
+      },
+      {
+        "type": "org.thingsboard.rule.engine.telemetry.TbMsgAttributesNode",
+        "name": "Save level CRITICAL",
+        "debugMode": true,
+        "configurationVersion": 0,
+        "configuration": {
+          "scope": "SERVER_SCOPE",
+          "notifyDevice": false,
+          "sendAttributesUpdatedNotification": false,
+          "updateAttributesOnlyOnValueChange": false
+        },
+        "additionalInfo": {
+          "layoutX": 2200,
+          "layoutY": 60
+        }
+      },
+      {
+        "type": "org.thingsboard.rule.engine.mail.TbMsgToEmailNode",
+        "name": "To Email - Critical",
+        "debugMode": true,
+        "configurationVersion": 0,
+        "configuration": {
+          "fromTemplate": "sender@example.com",
+          "toTemplate": "recipient@example.com",
+          "ccTemplate": null,
+          "bccTemplate": null,
+          "subjectTemplate": "[KHAN CAP][CRITICAL] ${alertDevice}: ${alertTemperature} C",
+          "bodyTemplate": "CANH BAO KHAN CAP - IOT LAB 10\nThiet bi: ${alertDevice}\nNhiet do: ${alertTemperature} C\nNguong Critical: tren 35 C\nAlarm: Lab10TemperatureAlert\nVui long kiem tra thiet bi ngay.",
+          "mailBodyType": "false"
+        },
+        "additionalInfo": {
+          "layoutX": 2500,
+          "layoutY": 0
+        }
+      },
+      {
+        "type": "org.thingsboard.rule.engine.mail.TbSendEmailNode",
+        "name": "Send Email - Critical",
+        "debugMode": true,
+        "configurationVersion": 0,
+        "configuration": {
+          "useSystemSmtpSettings": true,
+          "smtpHost": "localhost",
+          "smtpPort": 25,
+          "smtpProtocol": "smtp",
+          "timeout": 10000,
+          "enableTls": false,
+          "username": "",
+          "password": ""
+        },
+        "additionalInfo": {
+          "layoutX": 2800,
+          "layoutY": 0
+        }
+      },
+      {
+        "type": "org.thingsboard.rule.engine.transform.TbTransformMsgNode",
+        "name": "Build Telegram Message",
+        "debugMode": true,
+        "configurationVersion": 0,
+        "configuration": {
+          "scriptLang": "JS",
+          "jsScript": "var t = new Date(parseInt(metadata.ts) + 7*3600*1000).toISOString().replace('T',' ').substr(0,19);\nvar text = 'CANH BAO CRITICAL\\n'\n  + 'Thiet bi: ' + metadata.alertDevice + '\\n'\n  + 'Nhiet do: ' + metadata.alertTemperature + ' C (nguong 35 C)\\n'\n  + 'Thoi gian: ' + t + ' (GMT+7)';\nreturn {msg: {chat_id: '<CHAT_ID>', text: text}, metadata: metadata, msgType: msgType};"
+        },
+        "additionalInfo": {
+          "layoutX": 2500,
+          "layoutY": 140
+        }
+      },
+      {
+        "type": "org.thingsboard.rule.engine.rest.TbRestApiCallNode",
+        "name": "Send Telegram",
+        "debugMode": true,
+        "configurationVersion": 2,
+        "configuration": {
+          "restEndpointUrlPattern": "https://api.telegram.org/bot<BOT_TOKEN>/sendMessage",
+          "requestMethod": "POST",
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "useSimpleClientHttpFactory": false,
+          "readTimeoutMs": 0,
+          "maxParallelRequestsCount": 0,
+          "parseToPlainText": false,
+          "enableProxy": false,
+          "useSystemProxyProperties": false,
+          "proxyHost": null,
+          "proxyPort": 0,
+          "proxyUser": null,
+          "proxyPassword": null,
+          "proxyScheme": null,
+          "credentials": {
+            "type": "anonymous"
+          },
+          "ignoreRequestBody": false,
+          "maxInMemoryBufferSizeInKb": 256
+        },
+        "additionalInfo": {
+          "layoutX": 2800,
+          "layoutY": 140
+        }
+      },
+      {
+        "type": "org.thingsboard.rule.engine.action.TbLogNode",
+        "name": "Log Telegram Error",
+        "debugMode": true,
+        "configurationVersion": 0,
+        "configuration": {
+          "scriptLang": "JS",
+          "jsScript": "return 'TELEGRAM FAILED: ' + JSON.stringify(metadata);"
+        },
+        "additionalInfo": {
+          "layoutX": 3100,
+          "layoutY": 140
+        }
+      },
+      {
+        "type": "org.thingsboard.rule.engine.action.TbCreateAlarmNode",
+        "name": "Create WARNING Alarm",
+        "debugMode": true,
+        "configurationVersion": 0,
+        "configuration": {
+          "scriptLang": "JS",
+          "alarmType": "Lab10TemperatureAlert",
+          "severity": "WARNING",
+          "alarmDetailsBuildJs": "return {temperature: msg.temperature, level: 'WARNING', condition: '30 <= temperature <= 35'};",
+          "propagate": false,
+          "useMessageAlarmData": false,
+          "overwriteAlarmDetails": false,
+          "dynamicSeverity": false,
+          "relationTypes": []
+        },
+        "additionalInfo": {
+          "layoutX": 1300,
+          "layoutY": 300
+        }
+      },
+      {
+        "type": "org.thingsboard.rule.engine.transform.TbTransformMsgNode",
+        "name": "Set level WARNING",
+        "debugMode": true,
+        "configurationVersion": 0,
+        "configuration": {
+          "scriptLang": "JS",
+          "jsScript": "return {msg: {alertLevel: 'WARNING'}, metadata: metadata, msgType: 'POST_ATTRIBUTES_REQUEST'};"
+        },
+        "additionalInfo": {
+          "layoutX": 1600,
+          "layoutY": 300
+        }
+      },
+      {
+        "type": "org.thingsboard.rule.engine.telemetry.TbMsgAttributesNode",
+        "name": "Save level WARNING",
+        "debugMode": true,
+        "configurationVersion": 0,
+        "configuration": {
+          "scope": "SERVER_SCOPE",
+          "notifyDevice": false,
+          "sendAttributesUpdatedNotification": false,
+          "updateAttributesOnlyOnValueChange": false
+        },
+        "additionalInfo": {
+          "layoutX": 1900,
+          "layoutY": 300
+        }
+      },
+      {
+        "type": "org.thingsboard.rule.engine.action.TbClearAlarmNode",
+        "name": "Clear Alarm",
+        "debugMode": true,
+        "configurationVersion": 0,
+        "configuration": {
+          "scriptLang": "JS",
+          "alarmType": "Lab10TemperatureAlert",
+          "alarmDetailsBuildJs": "return {temperature: msg.temperature, level: 'NORMAL', condition: 'temperature < 28'};"
+        },
+        "additionalInfo": {
+          "layoutX": 1300,
+          "layoutY": 560
+        }
+      },
+      {
+        "type": "org.thingsboard.rule.engine.transform.TbTransformMsgNode",
+        "name": "Set level NORMAL",
+        "debugMode": true,
+        "configurationVersion": 0,
+        "configuration": {
+          "scriptLang": "JS",
+          "jsScript": "return {msg: {alertLevel: 'NORMAL'}, metadata: metadata, msgType: 'POST_ATTRIBUTES_REQUEST'};"
+        },
+        "additionalInfo": {
+          "layoutX": 1600,
+          "layoutY": 500
+        }
+      },
+      {
+        "type": "org.thingsboard.rule.engine.telemetry.TbMsgAttributesNode",
+        "name": "Save level NORMAL",
+        "debugMode": true,
+        "configurationVersion": 0,
+        "configuration": {
+          "scope": "SERVER_SCOPE",
+          "notifyDevice": false,
+          "sendAttributesUpdatedNotification": false,
+          "updateAttributesOnlyOnValueChange": false
+        },
+        "additionalInfo": {
+          "layoutX": 1900,
+          "layoutY": 500
+        }
+      },
+      {
+        "type": "org.thingsboard.rule.engine.mail.TbMsgToEmailNode",
+        "name": "To Email - Cleared",
+        "debugMode": true,
+        "configurationVersion": 0,
+        "configuration": {
+          "fromTemplate": "sender@example.com",
+          "toTemplate": "recipient@example.com",
+          "ccTemplate": null,
+          "bccTemplate": null,
+          "subjectTemplate": "[PHUC HOI] ${deviceName} da tro lai on dinh",
+          "bodyTemplate": "He thong da tro lai trang thai on dinh.\nThiet bi: ${deviceName}\nCanh bao Lab10TemperatureAlert da duoc tu dong Clear (nhiet do duoi 28 C).",
+          "mailBodyType": "false"
+        },
+        "additionalInfo": {
+          "layoutX": 2200,
+          "layoutY": 500
+        }
+      },
+      {
+        "type": "org.thingsboard.rule.engine.mail.TbSendEmailNode",
+        "name": "Send Email - Cleared",
+        "debugMode": true,
+        "configurationVersion": 0,
+        "configuration": {
+          "useSystemSmtpSettings": true,
+          "smtpHost": "localhost",
+          "smtpPort": 25,
+          "smtpProtocol": "smtp",
+          "timeout": 10000,
+          "enableTls": false,
+          "username": "",
+          "password": ""
+        },
+        "additionalInfo": {
+          "layoutX": 2500,
+          "layoutY": 500
+        }
+      },
+      {
+        "type": "org.thingsboard.rule.engine.transform.TbTransformMsgNode",
+        "name": "Set level NORMAL (silent)",
+        "debugMode": true,
+        "configurationVersion": 0,
+        "configuration": {
+          "scriptLang": "JS",
+          "jsScript": "return {msg: {alertLevel: 'NORMAL'}, metadata: metadata, msgType: 'POST_ATTRIBUTES_REQUEST'};"
+        },
+        "additionalInfo": {
+          "layoutX": 1600,
+          "layoutY": 640
+        }
+      },
+      {
+        "type": "org.thingsboard.rule.engine.telemetry.TbMsgAttributesNode",
+        "name": "Save level NORMAL (silent)",
+        "debugMode": true,
+        "configurationVersion": 0,
+        "configuration": {
+          "scope": "SERVER_SCOPE",
+          "notifyDevice": false,
+          "sendAttributesUpdatedNotification": false,
+          "updateAttributesOnlyOnValueChange": false
+        },
+        "additionalInfo": {
+          "layoutX": 1900,
+          "layoutY": 640
+        }
+      },
+      {
+        "type": "org.thingsboard.rule.engine.action.TbLogNode",
+        "name": "Log No Change",
+        "debugMode": true,
+        "configurationVersion": 0,
+        "configuration": {
+          "scriptLang": "JS",
+          "jsScript": "return 'NO CHANGE: temperature = ' + msg.temperature + ', level = ' + (metadata.ss_alertLevel || 'NORMAL');"
+        },
+        "additionalInfo": {
+          "layoutX": 1300,
+          "layoutY": 760
+        }
+      }
+    ],
+    "connections": [
+      {
+        "fromIndex": 0,
+        "toIndex": 1,
+        "type": "Post telemetry"
+      },
+      {
+        "fromIndex": 0,
+        "toIndex": 2,
+        "type": "Post telemetry"
+      },
+      {
+        "fromIndex": 2,
+        "toIndex": 3,
+        "type": "True"
+      },
+      {
+        "fromIndex": 3,
+        "toIndex": 4,
+        "type": "Success"
+      },
+      {
+        "fromIndex": 4,
+        "toIndex": 5,
+        "type": "Critical New"
+      },
+      {
+        "fromIndex": 4,
+        "toIndex": 14,
+        "type": "Warning New"
+      },
+      {
+        "fromIndex": 4,
+        "toIndex": 17,
+        "type": "Clear"
+      },
+      {
+        "fromIndex": 4,
+        "toIndex": 24,
+        "type": "No Change"
+      },
+      {
+        "fromIndex": 5,
+        "toIndex": 6,
+        "type": "Success"
+      },
+      {
+        "fromIndex": 6,
+        "toIndex": 7,
+        "type": "Created"
+      },
+      {
+        "fromIndex": 6,
+        "toIndex": 7,
+        "type": "Updated"
+      },
+      {
+        "fromIndex": 7,
+        "toIndex": 8,
+        "type": "Success"
+      },
+      {
+        "fromIndex": 8,
+        "toIndex": 9,
+        "type": "Success"
+      },
+      {
+        "fromIndex": 9,
+        "toIndex": 10,
+        "type": "Success"
+      },
+      {
+        "fromIndex": 8,
+        "toIndex": 11,
+        "type": "Success"
+      },
+      {
+        "fromIndex": 11,
+        "toIndex": 12,
+        "type": "Success"
+      },
+      {
+        "fromIndex": 11,
+        "toIndex": 13,
+        "type": "Failure"
+      },
+      {
+        "fromIndex": 12,
+        "toIndex": 13,
+        "type": "Failure"
+      },
+      {
+        "fromIndex": 14,
+        "toIndex": 15,
+        "type": "Created"
+      },
+      {
+        "fromIndex": 14,
+        "toIndex": 15,
+        "type": "Updated"
+      },
+      {
+        "fromIndex": 15,
+        "toIndex": 16,
+        "type": "Success"
+      },
+      {
+        "fromIndex": 17,
+        "toIndex": 18,
+        "type": "Cleared"
+      },
+      {
+        "fromIndex": 18,
+        "toIndex": 19,
+        "type": "Success"
+      },
+      {
+        "fromIndex": 19,
+        "toIndex": 20,
+        "type": "Success"
+      },
+      {
+        "fromIndex": 20,
+        "toIndex": 21,
+        "type": "Success"
+      },
+      {
+        "fromIndex": 17,
+        "toIndex": 22,
+        "type": "False"
+      },
+      {
+        "fromIndex": 22,
+        "toIndex": 23,
+        "type": "Success"
+      }
+    ],
+    "ruleChainConnections": null
+  }
+}

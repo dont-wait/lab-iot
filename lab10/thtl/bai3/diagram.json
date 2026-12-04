@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "author": "Lab 10 - thtl bai3 (Manual/Auto)",
+  "editor": "wokwi",
+  "parts": [
+    { "type": "wokwi-esp32-devkit-v1", "id": "esp", "top": 0, "left": 0, "attrs": {} },
+    { "type": "wokwi-led", "id": "ledFan", "top": 150, "left": 200, "attrs": { "color": "blue", "label": "Quat" } },
+    { "type": "wokwi-resistor", "id": "r1", "top": 190, "left": 140, "attrs": { "value": "220" } },
+    { "type": "wokwi-led", "id": "ledLight", "top": 150, "left": 280, "attrs": { "color": "yellow", "label": "Den" } },
+    { "type": "wokwi-resistor", "id": "r2", "top": 190, "left": 220, "attrs": { "value": "220" } }
+  ],
+  "connections": [
+    [ "esp:4", "r1:1", "blue", [] ], [ "r1:2", "ledFan:A", "blue", [] ], [ "esp:GND.1", "ledFan:C", "black", [] ],
+    [ "esp:5", "r2:1", "orange", [] ], [ "r2:2", "ledLight:A", "orange", [] ], [ "esp:GND.1", "ledLight:C", "black", [] ]
+  ],
+  "dependencies": {}
+}
